@@ -104,7 +104,9 @@ it compares exit statuses.
   `OPTIONS`, the `--mount` and `--locales` arguments of the A/B run. It
   reruns the test alone, twice on B and once on A, and returns a verdict
   in a fixed format; it runs fixed steps on a small model, the judging
-  stays here. Continue with `reproduced`.
+  stays here. Where the agent host has no such agent, start a subagent, or
+  a new session, on a small model with `references/regression-triage.md`
+  as its instructions and the same input. Continue with `reproduced`.
   `flaky` and `fails-on-both` are no regression between A and B.
   `passes-alone` points at state an earlier test leaves behind, which may
   itself be new in B. Read the `A:` line with every verdict: a control

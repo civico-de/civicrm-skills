@@ -3,8 +3,10 @@
 Agent Skills for contributing to [CiviCRM](https://civicrm.org) core:
 finding your way around the project, reproducing bugs, writing tests and
 catching regressions before a release. Packaged as a Claude Code plugin
-marketplace; each skill is a plain `SKILL.md` and can be used by any agent
-that reads the Agent Skills format.
+marketplace, which Codex installs as well. Each skill is a plain
+`SKILL.md` in the [Agent Skills](https://agentskills.io) format, so
+OpenCode, Pi, Antigravity and other agents that read it load the same
+skills.
 
 ## Skills
 
@@ -28,12 +30,28 @@ One plugin, `civicrm-core-dev`.
 | `regression-triage` | reruns one test that passes on version A and fails on version B, alone, twice on B and once on A, and returns a verdict in a fixed format. `civicrm-release-regressions` starts one per test when an A/B run lists many. It runs fixed steps on a small model; the judging stays with the skill |
 | `review-verifier` | read-only Stage 2 adversarial verifier for `civicrm-review`: re-opens cited lines, traces callers, guards and escaping, checks `civicrm-knowledge` MCP and `surface-diff.json`, attempts to disprove candidate findings, and returns a fixed-format verdict (`PROVEN`, `CONFIRMED`, `NEEDS_QUESTION`, `REJECTED`) |
 
+Claude Code loads both as agents. Their instructions also ship inside the
+skill that uses them, as `references/<agent>.md`; on a host without such
+agents the skill starts a fresh subagent, or a new session, with that file.
+
 ## Install
+
+Claude Code:
 
 ```bash
 claude plugin marketplace add civico-de/civicrm-skills
 claude plugin install civicrm-core-dev@civicrm-skills
 ```
+
+Other agents:
+
+| Host | Command | What it installs |
+|---|---|---|
+| Codex | `codex plugin marketplace add civico-de/civicrm-skills`, then `codex plugin add civicrm-core-dev@civicrm-skills` | skills and the MCP server |
+| OpenCode, Pi, Antigravity and others | `npx skills add civico-de/civicrm-skills` | skills, into the host's skills directory |
+
+Hosts other than Claude Code and Codex need the MCP server added by hand,
+see below.
 
 ## Requirements
 
@@ -77,6 +95,14 @@ request discussions. Every skill works without it.
   its arguments, timing and the documents returned, with the IP address
   and client name. Do not put personal data or secrets into a query.
 
+To add it by hand:
+
+| Host | How |
+|---|---|
+| Pi | `pi mcp add civicrm-knowledge --url https://mcp.civico.de/mcp` |
+| OpenCode | `opencode mcp add civicrm-knowledge --url https://mcp.civico.de/mcp` |
+| Antigravity | `"civicrm-knowledge": {"serverUrl": "https://mcp.civico.de/mcp"}` under `mcpServers` in `~/.gemini/config/mcp_config.json` |
+
 ## CI details (optional)
 
 Without any setup `civicrm-ci-results` reads which suites failed and how
@@ -113,14 +139,17 @@ failure of a pull request as plain text, ready to paste.
 ## Layout
 
 ```
-.claude-plugin/marketplace.json     marketplace manifest
+.claude-plugin/marketplace.json     marketplace manifest, read by Claude Code and Codex
+scripts/sync-agents.mjs             builds agents/*.md from the skills' agent instructions
 plugins/civicrm-core-dev/
   .claude-plugin/plugin.json        plugin manifest and version
   .mcp.json                         the civicrm-knowledge MCP server
   skills/<name>/SKILL.md            one skill per directory
-  skills/<name>/references/*.md     read on demand, linked from SKILL.md
+  skills/<name>/references/*.md     read on demand, linked from SKILL.md;
+                                    references/<agent>.md holds an agent's instructions
   skills/<name>/scripts/*           helper scripts a skill runs
-  agents/<name>.md                  a subagent with its own model and steps
+  agents/<name>.md                  a Claude Code agent: its frontmatter, then the
+                                    instructions from references/<agent>.md
   evals/<case>/prompt.md            an eval case: one request to the agent
   evals/<case>/graders/*.md         what a good answer to it contains
   evals/<case>/fixture.sh, ck       a case's workspace and its stand-in for `ck`
@@ -135,6 +164,11 @@ or documentation, or run in an instance. A rule that cites its source
 an uncited rule is this repository's own working practice, often stricter
 than upstream's. Bump the plugin version with every change to a skill or
 an agent.
+
+An agent's instructions are edited in `references/<agent>.md` of its
+skill, its model and tools in the frontmatter of `agents/<agent>.md`.
+`node scripts/sync-agents.mjs` rebuilds the agent files; with `--check` it
+only reports an agent that differs and exits non-zero.
 
 The eval cases hold decisions a skill has to get right, such as naming no
 commit when a bisect did not confirm one. In the plugin directory,

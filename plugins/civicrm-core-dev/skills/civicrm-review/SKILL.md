@@ -144,7 +144,9 @@ checkout or shallow clones per `civicrm-project-map`):
 2. **Stage 2 sceptical verifier (mandatory before drafting).** Delegate all
    candidate findings — with PR base/head refs and any `surface-diff.json`,
    `ab-report.json`, or `browser-diff.json` — to the `review-verifier`
-   agent for a fresh read-only disproof pass.
+   agent for a fresh read-only disproof pass. Where the agent host has no
+   such agent, give the same input to a fresh read-only subagent, or a new
+   session, with `references/review-verifier.md` as its instructions.
    Suppress findings that `review-verifier` marks `REJECTED` (disproven
    against source/MCP or style-only/speculative) or drops below confidence
    threshold; separate `PROVEN`/`CONFIRMED` bugs from `NEEDS_QUESTION`.
