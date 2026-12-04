@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds each Claude Code agent from its frontmatter in agents/ and the
+// Builds each Claude Code agent from its frontmatter in claude-agents/ and the
 // instructions a skill ships as a reference file, which every agent host can read.
 // Usage: node scripts/sync-agents.mjs [--check]
 
@@ -14,7 +14,7 @@ const check = process.argv.includes('--check');
 let stale = 0;
 
 for (const [agent, skill] of Object.entries(agents)) {
-  const agentFile = new URL(`agents/${agent}.md`, plugin);
+  const agentFile = new URL(`claude-agents/${agent}.md`, plugin);
   const current = readFileSync(agentFile, 'utf8');
   const frontmatter = current.match(/^---\n[\s\S]*?\n---\n/);
   if (!frontmatter) throw new Error(`agents/${agent}.md has no frontmatter`);

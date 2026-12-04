@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "civicrm-knowledge": {
+      "serverUrl": "https://mcp.civico.de/mcp"
+    }
+  }
+}

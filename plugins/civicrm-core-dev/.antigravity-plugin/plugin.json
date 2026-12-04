@@ -1,0 +1,8 @@
+{
+  "name": "civicrm-core-dev",
+  "description": "Skills for contributing to CiviCRM core and extensions: a map of the project, disposable instances with civikitchen, verifying bugs, writing tests, opening and reviewing pull requests, reading CI results, and finding regressions around a release",
+  "version": "0.9.0",
+  "author": { "name": "civico GmbH" },
+  "repository": "https://github.com/civico-de/civicrm-skills",
+  "license": "AGPL-3.0"
+}

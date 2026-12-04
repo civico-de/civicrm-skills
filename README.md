@@ -48,10 +48,12 @@ Other agents:
 | Host | Command | What it installs |
 |---|---|---|
 | Codex | `codex plugin marketplace add civico-de/civicrm-skills`, then `codex plugin add civicrm-core-dev@civicrm-skills` | skills and the MCP server |
-| OpenCode, Pi, Antigravity and others | `npx skills add civico-de/civicrm-skills` | skills, into the host's skills directory |
+| Antigravity | clone this repository, then `agy plugin install ./plugins/civicrm-core-dev` | skills and the MCP server |
+| OpenCode, Pi and others | `npx skills add civico-de/civicrm-skills` | skills, into the host's skills directory |
 
-Hosts other than Claude Code and Codex need the MCP server added by hand,
-see below.
+OpenCode and Pi need the MCP server added by hand, see below. The
+Antigravity plugin follows Antigravity's documentation and has not been
+run in Antigravity yet.
 
 ## Requirements
 
@@ -101,7 +103,6 @@ To add it by hand:
 |---|---|
 | Pi | `pi mcp add civicrm-knowledge --url https://mcp.civico.de/mcp` |
 | OpenCode | `opencode mcp add civicrm-knowledge --url https://mcp.civico.de/mcp` |
-| Antigravity | `"civicrm-knowledge": {"serverUrl": "https://mcp.civico.de/mcp"}` under `mcpServers` in `~/.gemini/config/mcp_config.json` |
 
 ## CI details (optional)
 
@@ -140,15 +141,17 @@ failure of a pull request as plain text, ready to paste.
 
 ```
 .claude-plugin/marketplace.json     marketplace manifest, read by Claude Code and Codex
-scripts/sync-agents.mjs             builds agents/*.md from the skills' agent instructions
+scripts/sync-agents.mjs             builds claude-agents/*.md from the skills' agent instructions
 plugins/civicrm-core-dev/
   .claude-plugin/plugin.json        plugin manifest and version
+  .antigravity-plugin/plugin.json   Antigravity plugin manifest
   .mcp.json                         the civicrm-knowledge MCP server
+  mcp_config.json                   the same server for Antigravity
   skills/<name>/SKILL.md            one skill per directory
   skills/<name>/references/*.md     read on demand, linked from SKILL.md;
                                     references/<agent>.md holds an agent's instructions
   skills/<name>/scripts/*           helper scripts a skill runs
-  agents/<name>.md                  a Claude Code agent: its frontmatter, then the
+  claude-agents/<name>.md           a Claude Code agent: its frontmatter, then the
                                     instructions from references/<agent>.md
   evals/<case>/prompt.md            an eval case: one request to the agent
   evals/<case>/graders/*.md         what a good answer to it contains
@@ -166,7 +169,9 @@ than upstream's. Bump the plugin version with every change to a skill or
 an agent.
 
 An agent's instructions are edited in `references/<agent>.md` of its
-skill, its model and tools in the frontmatter of `agents/<agent>.md`.
+skill, its model and tools in the frontmatter of `claude-agents/<agent>.md`.
+The directory is not called `agents/`, because Antigravity loads that one
+and reads Claude Code's frontmatter differently.
 `node scripts/sync-agents.mjs` rebuilds the agent files; with `--check` it
 only reports an agent that differs and exits non-zero.
 
