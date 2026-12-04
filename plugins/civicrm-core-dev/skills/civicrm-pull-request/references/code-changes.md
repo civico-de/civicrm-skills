@@ -4,8 +4,8 @@ Read before writing code for core, and when reviewing a change of the kind
 below. Each section names its source in civicrm-dev-docs or civicrm-core;
 read the source when a case is not covered here.
 
-Contents: Core's AGENTS.md · Code style (lint) · Secure coding · Schema and
-upgrade steps · Deprecation · Dependencies
+Contents: Core's AGENTS.md · Code style (lint) · Secure coding · Writing
+and deleting records · Schema and upgrade steps · Deprecation · Dependencies
 
 ## Core's AGENTS.md
 
@@ -21,6 +21,11 @@ is short and changes. The rules most often broken:
 - `ts()` takes a string literal; a value known only at runtime goes
   through `_ts()`. Placeholders (`%1`) instead of concatenation, `plural`
   and `count` instead of branching on a number, no `ts()` on data.
+- Deprecated code ("Deprecated code"): no new callers, no extending or
+  tidying; change it only for a security issue, a critical bug, a recent
+  regression or to move it toward removal, minimally, and say in the pull
+  request why the fix cannot go into the replacement. APIv3 falls under
+  this rule.
 - Karma: `npm test` never exits; one run is
   `node node_modules/karma/bin/karma start --single-run`, against an
   installed site with `cv` on `PATH`. civikitchen does not cover karma.
@@ -66,6 +71,35 @@ The Developer Guide's security pages, one line each:
 
 A vulnerability found on the way leaves the public path
 (`civicrm-pull-request`, "Pull request or issue").
+
+## Writing and deleting records
+
+Source: `CRM_Core_DAO::writeRecord()` / `deleteRecord()` and the BAOs
+already converted (`CRM/Core/BAO/Phone.php`, `Email.php`, `Address.php`).
+Core has been retiring BAO `create()`, `add()` and `del()` for years; the
+direction is `writeRecord()` / `deleteRecord()` with all logic in the
+entity's own pre/post hooks.
+
+- New write or delete logic goes into a `self_hook_civicrm_pre` or
+  `self_hook_civicrm_post` method on the BAO, registered with
+  `#[CiviEventListener(event: 'hook_civicrm_pre::{self}')]` as its
+  neighbours on the base branch do. Without the attribute the method is
+  never called and nothing reports it. Branch on `$event->action`
+  (`create`, `edit`, `delete`); `$event->params` is mutable in pre,
+  `$event->object` is the saved DAO in post.
+- Do not add logic to a BAO `create()`, `add()` or `del()`, and do not add
+  such a method to a BAO that has none. A converted method only calls
+  `CRM_Core_Error::deprecatedFunctionWarning('writeRecord')` and
+  delegates.
+- Marking `create()` or `add()` `@deprecated` changes APIv4: its save
+  actions call them only while the docblock lacks `@deprecated`
+  (`DAOActionTrait::write()`, `ReflectionUtils::isMethodDeprecated()`),
+  otherwise `writeRecords()`. Move every piece of logic into the hooks in
+  the same pull request, or APIv4 writes lose it silently.
+- A bug fix inside a BAO that still has a fat `create()` may stay there
+  when moving the method is out of proportion; say so in the pull request
+  and name the conversion as a follow-up. Maintainers raise it in review
+  either way (civicrm-core#38440).
 
 ## Schema and upgrade steps
 

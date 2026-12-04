@@ -60,6 +60,9 @@ opt-in group, as the project already does, rather than being left out.
   `LookupHelperTrait` (`getFinancialTypeID('Donation')`,
   `getLocationTypeID('Home')`). No fallbacks in fixtures: never guess an
   id or option value; a missing one fails the setup.
+- A new test method goes between methods that exist on every branch the
+  fix will be ported to, not at the end of the file: master's newer tests
+  sit at the end, and the port conflicts there (civicrm-core#37778).
 - In APIv4 joins, a reverse join (one-to-many) multiplies rows; count or
   group before asserting.
 - Option suffixes follow what the column stores. A field that stores an id

@@ -31,10 +31,12 @@ is what was shown: opening a pull request is one item (see "Opening").
   decision or unclear intended behaviour, a significant change or one where
   discussion is expected, a change split over several pull requests, or a
   fix outside your reach.
-- APIv3 is "minimally maintained with no new features and regression
-  bug-fixes only" (`api/index.md`). A v3/v4 difference is a question about
-  v4; a v3 fix is a regression fix with its introducing commit, or stays
-  inside v3; a fix for both goes into the BAO or v4 with the test in v4.
+- APIv3 is being formally deprecated (core's `AGENTS.md`): fix APIv3
+  itself only for a security issue, a regression in its own behaviour, or
+  when switching to APIv4 is not viable; otherwise fix the caller by
+  moving it to APIv4. A fix for both goes into the BAO hooks or v4 with
+  the test in v4. The same holds for any `@deprecated` code and, in
+  practice, CiviReport (`references/maintainer-direction.md`).
 - **A security problem is neither.** Report it to security@civicrm.org
   ([`security/reporting`](https://docs.civicrm.org/dev/en/latest/security/reporting/))
   with what is needed to replicate it. Keep it out of public pull
@@ -56,8 +58,11 @@ is what was shown: opening a pull request is one item (see "Opening").
    was not.
 3. Read core's `AGENTS.md` on the base branch, then
    `references/code-changes.md` for the kind of change: JavaScript and
-   translation rules, lint, secure coding, schema and upgrade steps,
-   deprecation, dependencies. A change to a hook, API or signature: find
+   translation rules, lint, secure coding, writing and deleting records
+   (`writeRecord` and pre/post hooks, never new logic in a BAO `create()`),
+   schema and upgrade steps, deprecation, dependencies. Then
+   `references/maintainer-direction.md`: whether core wants the fix at
+   all, which layer it belongs in, strict types, UI and string rules. A change to a hook, API or signature: find
    its callers in core and the published extensions first.
 4. For a fix: the test fails without it on the assertion that states the
    bug and passes with it (`civicrm-tests`, `references/regression-test.md`).

@@ -38,6 +38,14 @@ remains 100% standalone with `gh`/`glab`, `git`, and `ck`.
    changed docblock annotations; `(REF)` must preserve behaviour
    (`tools/git.md`). A removed function needs its deprecation period
    (`civicrm-pull-request`, `references/code-changes.md`).
+4. Write path (core): new logic in a BAO `create()`, `add()` or `del()`
+   goes into the entity's pre/post hooks instead; a newly `@deprecated`
+   `create()` reroutes APIv4 to `writeRecords()` and needs all its logic
+   moved (`references/code-changes.md`, "Writing and deleting records").
+5. Direction (core): check the change against
+   `civicrm-pull-request`, `references/maintainer-direction.md`: a fix on
+   a surface core is retiring, a workaround where a generic layer owns the
+   behaviour, loosened APIv4 types, JavaScript for a theme glitch.
 
 ## Reproduce and validate
 
