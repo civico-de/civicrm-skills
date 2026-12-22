@@ -46,6 +46,9 @@ remains 100% standalone with `gh`/`glab`, `git`, and `ck`.
    `civicrm-pull-request`, `references/maintainer-direction.md`: a fix on
    a surface core is retiring, a workaround where a generic layer owns the
    behaviour, loosened APIv4 types, JavaScript for a theme glitch.
+6. Regression risk (core): go through `references/regression-checklist.md`:
+   what the old code did and the new code does not, callers of a changed
+   contract, old databases, and where manual testing pays off.
 
 ## Reproduce and validate
 
