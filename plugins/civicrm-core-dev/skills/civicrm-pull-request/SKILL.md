@@ -17,8 +17,8 @@ own practice (README, "Contributing").
 **Every outward step waits for the user's explicit go:** pushing a branch
 to a public fork, a force-push, a PR bot command, a workflow run in the
 fork, opening or marking a pull request, an issue, any comment or reply.
-Draft it, show it, act after the go. One go covers one item, and the item
-is what was shown: opening a pull request is one item (see "Opening").
+Draft it, show it, act after the go. Treat the push and opening the draft
+as separate actions (see "Opening").
 
 ## Pull request or issue
 
@@ -80,9 +80,11 @@ refactoring; a suppression is narrow and carries its reason on the line.
 - Fetch, branch from `<upstream>/<base>`, push to your fork, never to
   `civicrm/*`, and only after the user's go: a public fork publishes the
   change. Pass `-R civicrm/civicrm-core` to every `gh` call.
-- Commit subject: `dev/core#1234 - Subsystem - What changes`, the issue
-  reference only when there is one; at most 72 characters, sentence case,
-  imperative, no full stop. The body explains why.
+- Use one imperative commit subject of at most 72 characters, sentence
+  case, no full stop. Follow the base branch's `AGENTS.md` for issue
+  placement. When it requests a prefix, use
+  `dev/core#1234 - Subsystem - What changes`.
+  Include the attribution trailer below when required.
 - Each commit makes sense on its own. Fix an unpushed commit with
   `git commit --amend` (`AGENTS.md`). After pushing, new commits are fine;
   on conflicts rebase, show the result, and force-push to your fork after
@@ -106,35 +108,59 @@ refactoring; a suppression is narrow and carries its reason on the line.
   behaviour-preserving refactoring, `(NFC)` no functional change. Altering
   an existing test, a refactoring or a changed docblock annotation is not
   NFC (`tools/git.md`, NFC).
-- Body: the template's `Overview`, `Before`, `After`, `Technical Details`,
-  `Comments`; only Overview is required. Link the issue, an earlier closed
-  pull request with discussion, and the ports to other branches.
-- The template: Overview "must be written by a human. PRs with AI-written
-  overviews may be rejected"; AI output in every optional section goes "in
-  blockquotes … brief". The agent leaves Overview to the user. This
-  repository's practice: the agent writes short, plain blockquoted Before
-  and After and leaves Technical Details to the user.
-- `AGENTS.md`: "the name, use and role of the agent must be clearly
-  declared in commits, PRs, etc."; it forbids a session-link trailer and
-  prescribes no format. One compact way covering all three: a
-  `Co-authored-by:` trailer for the name in each commit, and one line in
-  the pull request body saying what the agent did and what the human did
-  (for example "> Reproducer, fix and Before/After drafted by <agent>;
-  reviewed and tested by me."). civicrm-dev-docs and civicrm/coder carry
-  no `AGENTS.md` or template of their own; the rule is written for core.
+- For core, use [the PR body template](assets/core-pr.md) with the target
+  branch's `.github/PULL_REQUEST_TEMPLATE.md`. A bug title follows
+  `<Subsystem> - <observable symptom and trigger>`. Core requires a
+  human-written Overview. Leave it empty in a new draft and preserve the
+  author's text on edits.
+  Leave Technical Details to the author. Keep all generated sections brief
+  and blockquoted. Link relevant issues, discussions and ports. Include
+  `Fixes dev/core#NNNN` only for an issue this change closes.
+- Replace all template fields. Describe the same example before and after.
+  Include only checks actually run and distinguish local tests from CI.
+  Omit unused lines and never claim human testing or review without evidence.
 - Admins must act after upgrading: a post-upgrade message or a system
   check, named in the body. Behaviour the guides describe changed: a pull
   request in the documentation repository, linked.
 - Everything posted on a forge is English. Link code with permalinks on a
   full commit SHA and a line range, never a branch name.
 
+## Core attribution
+
+Core's `AGENTS.md` requires the agent's name, use and role. The exact
+model and reasoning effort are our convention. Credit each agent only for
+its own work. Keep earlier credits when updating an existing PR.
+
+- Use the model ID and effort recorded for the contributing turn. Check
+  runtime metadata or the user's confirmation. A family name, the current
+  default and the list of available models cannot establish what ran.
+  If the ID is unknown, ask before attributing the work. Omit the comma
+  and effort when the runtime does not provide an effort.
+- Use `Co-authored-by: <agent> (<model_id>, <reasoning_effort>) <email>`
+  and the same identity in the PR's Comments.
+  For example, with model `gpt-6.3-astra` and effort `xhigh`, use
+  `--trailer "Co-authored-by: Codex (gpt-6.3-astra, xhigh) <noreply@openai.com>"`
+  and `> Codex (gpt-6.3-astra, xhigh) wrote the fix and ran the focused tests.`
+  Substitute the actual values and work performed every time. For Claude
+  use the verified Claude identity and `<noreply@anthropic.com>`. Never
+  include session links or IDs.
+- Check the saved trailer and PR text against the verified identity.
+  Correcting a published trailer rewrites history. Obtain explicit approval
+  for that branch and use a lease pinned to the reviewed remote commit.
+
 ## Opening
 
-Show the user title, body, base branch, the fork branch and the full diff.
-Their go on that covers this one item: pushing the branch to the fork and
-running `gh pr create --draft -R civicrm/civicrm-core --base <base>`. If
-they approve only the push, push and stop. Marking it ready (`gh pr ready`)
-is a separate item.
+Show the title, body, base branch, fork branch and full diff for one PR
+at a time. Obtain separate approval for pushing and creating the draft.
+Verify the fork SHA before creating the draft with the approved title and body.
+
+```sh
+gh pr create --draft -R civicrm/civicrm-core --base "$base" \
+  --head "${owner}:${branch}" --title "$title" --body-file "$file"
+```
+
+Read back the published text and head SHA. Marking it ready needs
+separate approval and a human-written Overview.
 
 ## After opening
 

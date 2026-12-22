@@ -167,15 +167,26 @@ A red check is explained, not only seen: name the failing test and why it
 fails, or why it is unrelated. A watcher's or `gh pr checks`' exit code is
 not the result; read the per-job conclusions before reporting green.
 
-A rerun is a public comment: draft it and post only after the user's go
-(`civicrm-pull-request`, one go per item). The commands are `test this
-please` on GitHub once whitelisted (`tools/jenkins.md`), and `/test` for
-extensions tested by civibot (`testing/continuous-integration.md`).
-The batch page also carries a retry action per task
-(`…/batch/CiviCRM-PR/<batch id>/<task id>/retry`) that posts nothing on
-GitHub; whether its result reaches the PR status is unchecked, so prefer
-the comment. Starting `CiviCRM-Test` directly through the Jenkins
-API bypasses the batch and leaves the PR status as it was.
+For a likely flaky test or a confirmed setup failure, retry the affected
+task once after the user's go. Open the **CiviCRM-PR** status for the current
+head SHA and choose **More... → Retry** on the failed task in the batch.
+Duderino submits a signed POST, records the new Jenkins queue ID against the
+same task, and updates the batch's GitHub commit status without posting a
+comment. Use the signed action supplied by the page. A direct Jenkins
+`buildWithParameters` call creates a queue entry outside that batch.
+[Duderino task action](https://lab.civicrm.org/totten/duderino/-/blob/8059c29ce57c0d02844ef8acdef391aaea1ac231/src/Widget.php#L94),
+[queue tracking](https://lab.civicrm.org/totten/duderino/-/blob/8059c29ce57c0d02844ef8acdef391aaea1ac231/src/TaskQueue.php#L55-99).
+
+Wait for the batch to finish and recheck all CI results on the current PR
+head before starting the full review. If the failure points to the change,
+report the test and its connection to the diff. If the cause is unclear or
+the retry fails, report the evidence and stop.
+
+When a comment-triggered rerun is needed, draft the public comment and post
+only after the user's go (`civicrm-pull-request`, one go per item). Use
+`test this please` for whitelisted GitHub contributors (`tools/jenkins.md`)
+or `/test` for extensions tested by civibot
+(`testing/continuous-integration.md`).
 
 ## Completion
 
