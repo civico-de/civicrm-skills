@@ -23,30 +23,25 @@ BASE=https://test.civicrm.org
 resolve_token() {
   [ -z "${CIVICRM_JENKINS_TOKEN:-}" ] && [ -n "${CIVICRM_JENKINS_TOKEN_COMMAND:-}" ] || return 0
   CIVICRM_JENKINS_TOKEN=$(sh -c "$CIVICRM_JENKINS_TOKEN_COMMAND") \
-    || { echo "CIVICRM_JENKINS_TOKEN_COMMAND failed." >&2; exit 3; }
-  [ -n "$CIVICRM_JENKINS_TOKEN" ] || { echo "CIVICRM_JENKINS_TOKEN_COMMAND printed nothing." >&2; exit 3; }
-}
-
-has_token() {
-  resolve_token
-  [ -n "${CIVICRM_JENKINS_USER:-}" ] && [ -n "${CIVICRM_JENKINS_TOKEN:-}" ]
+    || { echo "CIVICRM_JENKINS_TOKEN_COMMAND failed." >&2; return 3; }
+  [ -n "$CIVICRM_JENKINS_TOKEN" ] || { echo "CIVICRM_JENKINS_TOKEN_COMMAND printed nothing." >&2; return 3; }
 }
 
 require_token() {
   local missing=() var nl=$'\n'
-  resolve_token
+  if [ -n "${CIVICRM_JENKINS_USER:-}" ]; then resolve_token || return 3; fi
   [ -n "${CIVICRM_JENKINS_USER:-}" ] || missing+=(CIVICRM_JENKINS_USER)
   [ -n "${CIVICRM_JENKINS_TOKEN:-}" ] || missing+=("CIVICRM_JENKINS_TOKEN (or CIVICRM_JENKINS_TOKEN_COMMAND)")
   if [ "${#missing[@]}" -gt 0 ]; then
     echo "Not set: ${missing[*]}. See 'CI details' in the repository README." >&2
-    exit 3
+    return 3
   fi
   # Values that would break the quoted curl config line are rejected, not escaped.
   for var in CIVICRM_JENKINS_USER CIVICRM_JENKINS_TOKEN; do
     case "${!var}" in
       *'"'* | *"\\"* | *"$nl"*)
         echo "$var contains a double quote, backslash or newline; not supported." >&2
-        exit 3
+        return 3
         ;;
     esac
   done
@@ -104,7 +99,7 @@ print_task() {
     echo "${files:-  The style page lists no files.}"
     echo "  Messages: jenkins.sh console CiviCRM-Style $build"
   elif [[ $results =~ [1-9][0-9]*\ failed ]]; then
-    if ! has_token; then
+    if [ "$untokened" = 1 ] || ! require_token; then
       echo "  Test names need the Jenkins token (README, 'CI details')."
       untokened=1
     elif trace=$(report "$job" "$build" | failed_text); then
@@ -149,7 +144,7 @@ pr() {
     done <<<"$rows"
   done <<<"$statuses"
   if [ "$untokened" = 1 ]; then
-    has_token || require_token
+    exit 3
   fi
   if [ "$incomplete" = 1 ]; then
     exit 4
@@ -164,8 +159,8 @@ case "${1:-}" in
     ;;
   failed)
     [ $# -eq 3 ] || usage
-    require_token
     job_build "$2" "$3"
+    require_token
     r=$(report "$2" "$3")
     t=$(failed_text <<<"$r")
     jq -r '"\(.failCount) failed, \(.passCount) passed, \(.skipCount) skipped"' <<<"$r"
@@ -173,13 +168,12 @@ case "${1:-}" in
     ;;
   console)
     [ $# -eq 3 ] || usage
-    require_token
     job_build "$2" "$3"
+    require_token
     jk "job/$2/$3/consoleText"
     ;;
   pr)
     [ $# -ge 2 ] && [ $# -le 3 ] || usage
-    has_token && require_token
     pr "$2" "${3:-}"
     ;;
   *)

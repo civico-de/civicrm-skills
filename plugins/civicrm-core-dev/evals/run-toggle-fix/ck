@@ -48,7 +48,8 @@ while [ $# -gt 0 ] && [ "$1" != -- ]; do
       mounts+=("$2")
       shift 2 ;;
     --name)
-      name="${2:-}"
+      [[ -n ${2:-} && $2 != --* ]] || fail '--name takes a project name'
+      name="$2"
       shift 2 ;;
     --*) fail "unknown option $1; see ck run --help" ;;
     *)
